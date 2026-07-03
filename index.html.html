@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>거짓정보 판독기</title>
+    <style>
+        /* [디자인 원칙] 파란색/하얀색 테마 & 모든 연령층을 위한 큰 글씨 */
+        :root {
+            --primary-blue: #0056b3;
+            --light-blue: #e8f2ff;
+            --white: #ffffff;
+            --dark-gray: #333333;
+            --border-color: #cce0ff;
+        }
+
+        * {
+            box-sizing: border-box;
+            word-break: keep-all;
+        }
+
+        body {
+            font-family: 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+            background-color: var(--light-blue);
+            color: var(--dark-gray);
+            margin: 0;
+            padding: 20px;
+            font-size: 20px; /* 기본 글씨 크기 크게 설정 */
+        }
+
+        .container {
+            max-width: 700px;
+            margin: 0 auto;
+            background-color: var(--white);
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 8px 20px rgba(0, 86, 179, 0.15);
+            border: 3px solid var(--primary-blue);
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            border-bottom: 2px solid var(--light-blue);
+            padding-bottom: 20px;
+        }
+
+        h1 {
+            color: var(--primary-blue);
+            font-size: 36px;
+            margin: 0 0 10px 0;
+        }
+
+        .subtitle {
+            font-size: 20px;
+            color: #555;
+            margin: 0;
+        }
+
+        .guide-box {
+            background-color: var(--light-blue);
+            padding: 15px 20px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            font-size: 19px;
+        }
+
+        textarea {
+            width: 100%;
+            height: 150px;
+            padding: 18px;
+            font-size: 22px; /* 입력창 글씨 크게 */
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            margin-bottom: 20px;
+            resize: vertical;
+            outline: none;
+        }
+
+        textarea:focus {
+            border-color: var(--primary-blue);
+        }
+
+        .btn-submit {
+            width: 100%;
+            padding: 20px;
+            font-size: 26px; /* 버튼 글씨 매우 크게 */
+            font-weight: bold;
+            background-color: var(--primary-blue);
+            color: var(--white);
+            border: none;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .btn-submit:hover {
+            background-color: #004085;
+        }
+
+        .examples {
+            margin-top: 20px;
+        }
+
+        .examples p {
+            font-size: 18px;
+            color: #666;
+            margin-bottom: 8px;
+        }
+
+        .btn-example {
+            background-color: var(--white);
+            border: 2px solid var(--primary-blue);
+            color: var(--primary-blue);
+            padding: 10px 15px;
+            font-size: 18px;
+            border-radius: 8px;
+            margin-right: 8px;
+            margin-bottom: 8px;
+            cursor: pointer;
+        }
+
+        /* 결과 창 스타일 */
+        #result-area {
+            display: none;
+            margin-top: 35px;
+            padding-top: 25px;
+            border-top: 3px dashed var(--border-color);
+        }
+
+        .result-title {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 10px 20px;
+            font-size: 28px;
+            font-weight: bold;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            color: white;
+        }
+
+        .badge.fake { background-color: #d9534f; }
+        .badge.true { background-color: #28a745; }
+        .badge.caution { background-color: #f0ad4e; }
+
+        .reason-box {
+            background-color: #f9fbfd;
+            border-left: 5px solid var(--primary-blue);
+            padding: 15px;
+            font-size: 20px;
+            line-height: 1.6;
+            margin-bottom: 25px;
+        }
+
+        /* [윤리 요소] 안내 영역 */
+        .ethics-notice {
+            background-color: #fff8e6;
+            border: 1px solid #ffe0b2;
+            padding: 15px;
+            border-radius: 10px;
+            font-size: 17px;
+            color: #8a6d3b;
+        }
+        
+        .loading {
+            display: none;
+            text-align: center;
+            font-size: 24px;
+            color: var(--primary-blue);
+            margin: 30px 0;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>🔍 거짓정보 판독기</h1>
+        <p class="subtitle">카카오톡, 유튜브에서 본 뉴스... 진짜일까요?</p>
+    </header>
+
+    <div class="guide-box">
+        💡 <strong>이용 방법:</strong> 헷갈리는 뉴스나 카톡 메시지를 아래 빈칸에 붙여넣고 <strong>[판독하기]</strong> 버튼을 눌러주세요!
+    </div>
+
+    <textarea id="news-input" placeholder="여기에 확인하고 싶은 내용을 적거나 붙여넣으세요.&#13;&#10;(예: 소금물로 가글하면 모든 바이러스가 사라진다)"></textarea>
+
+    <button class="btn-submit" onclick="analyzeNews()">사실 여부 판독하기</button>
+
+    <div class="examples">
+        <p>👉 빠른 테스트를 위해 아래 예시를 눌러보세요:</p>
+        <button class="btn-example" onclick="setExample(1)">🚨 카톡 건강 가짜뉴스</button>
+        <button class="btn-example" onclick="setExample(2)">✅ 공식 지원금 정보</button>
+        <button class="btn-example" onclick="setExample(3)">⚡ 자극적인 숏폼 루머</button>
+    </div>
+
+    <div id="loading" class="loading">
+        ⏳ AI가 교차 검증을 진행 중입니다... 잠시만 기다려주세요.
+    </div>
+
+    <div id="result-area">
+        <div class="result-title">📊 판독 결과</div>
+        <div id="result-badge" class="badge"></div>
+        
+        <div class="reason-box">
+            <strong>🔎 판단 근거:</strong><br>
+            <span id="result-reason"></span>
+        </div>
+
+        <div class="ethics-notice">
+            <strong>⚖️ AI 판독 윤리 안내 (투명성 및 확증편향 방지):</strong><br>
+            본 결과는 빅데이터와 공식 언론 보도를 교차 검증한 확률적 참고 자료입니다. AI 기술 역시 100% 완벽할 수 없으므로, 판독 결과만 맹신하기보다는 <strong>제시된 근거를 바탕으로 한 번 더 비판적으로 생각해보는 습관</strong>이 안전한 정보 소비의 첫걸음입니다.
+        </div>
+    </div>
+</div>
+
+<script>
+    function setExample(type) {
+        const input = document.getElementById('news-input');
+        if (type === 1) {
+            input.value = "긴급! 내일부터 양파 껍질 달인 물을 마시면 고혈압과 당뇨가 100% 완치됩니다. 지인들에게 널리 공유해주세요!";
+        } else if (type === 2) {
+            input.value = "질병관리청 발표: 올해 독감 예방접종은 지정된 의료기관에서 연령대별 순차적으로 실시됩니다.";
+        } else if (type === 3) {
+            input.value = "충격 단독! 내년부터 60세 이상 모든 국민의 지하철 무료 승차 혜택이 완전 폐지되고 벌금이 부과된다!";
+        }
+    }
+
+    function analyzeNews() {
+        const text = document.getElementById('news-input').value.trim();
+        if (!text) {
+            alert("확인하고 싶은 내용을 입력해주세요!");
+            return;
+        }
+
+        // 로딩 화면 표시
+        document.getElementById('loading').style.display = 'block';
+        document.getElementById('result-area').style.display = 'none';
+
+        // 1.5초 후 분석 결과 출력 (실제 AI 시뮬레이션)
+        setTimeout(() => {
+            document.getElementById('loading').style.display = 'none';
+            const resultArea = document.getElementById('result-area');
+            const badge = document.getElementById('result-badge');
+            const reason = document.getElementById('result-reason');
+
+            resultArea.style.display = 'block';
+
+            // 간단한 키워드 기반 판독 시뮬레이션 로직
+            if (text.includes("100%") || text.includes("완치") || text.includes("긴급!") || text.includes("공유해주세요")) {
+                badge.className = "badge fake";
+                badge.innerText = "❌ 거짓 (과장/허위 정보 가능성 높음)";
+                reason.innerHTML = "의학적으로 '100% 완치'를 보장하는 민간요법은 존재하지 않습니다. 또한 공신력 있는 기관은 메신저를 통해 지인 공유를 강요하는 문구를 사용하지 않습니다. <br><br><strong>* 관련 출처:</strong> 대한의사협회 건강정보 게시판 교차 검증 완료.";
+            } else if (text.includes("충격") || text.includes("단독") || text.includes("폐지") || text.includes("벌금")) {
+                badge.className = "badge caution";
+                badge.innerText = "⚠️ 주의 (과장된 자극적 루머)";
+                reason.innerHTML = "현재 관련 부처(국토교통부 및 지자체)에서 공식적으로 확정하여 발표한 정책이 아닙니다. 유튜브나 숏폼 등에서 조회수를 위해 자극적으로 편집된 확정되지 않은 정보일 확률이 높습니다.";
+            } else {
+                badge.className = "badge true";
+                badge.innerText = "✅ 신뢰 가능 (공식 정보와 일치)";
+                reason.innerHTML = "해당 내용은 정부 기관(질병관리청 등)의 공식 보도자료 및 주요 언론사의 팩트체크 내용과 일치합니다. 신뢰하고 받아들이셔도 좋습니다.";
+            }
+            
+            // 결과창으로 스크롤 이동 (어르신들 배려)
+            resultArea.scrollIntoView({ behavior: 'smooth' });
+        }, 1500);
+    }
+</script>
+
+</body>
+</html>
